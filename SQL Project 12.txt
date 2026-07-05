@@ -1,0 +1,74 @@
+create table example(
+newid numeric(3,0),
+newcat varchar (10)
+)
+
+select * from example
+
+
+insert into example (newid, newcat)
+values
+(100, 'Agni'),
+(200, 'Agni'),
+(500, 'Dharti'),
+(700, 'Dharti'),
+(200, 'Vayu'),
+(300, 'Vayu'),
+(500, 'Vayu');
+
+
+
+
+
+-------
+
+
+
+select newid, newcat,
+sum(newid) over (partition by newcat),
+count(newid) over (partition by newcat),
+round(avg(newid) over (partition by newcat), 0),
+lag(newid) over (partition by newcat),
+lead(newid) over (partition by newcat)
+from example
+
+
+
+
+-----
+
+WITH RankedCategories AS (
+    SELECT 
+        newid,
+        newcat,
+        ROW_NUMBER() OVER (PARTITION BY newid ) AS row_num
+    FROM example
+)
+SELECT newid, newcat AS primary_category
+FROM RankedCategories
+WHERE row_num = 1;
+
+
+
+
+
+------
+
+
+select newid, newcat,
+lead (newid, 2) over(order by newcat),
+lag (newid, 2) over (order by newcat)
+from example
+
+
+
+------
+
+
+
+
+select newid, newcat,
+sum(newid) over (partition by newcat),
+count(newid) over (partition by newcat),
+round(avg(newid) over (partition by newcat), 0),
+from example
